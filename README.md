@@ -10,7 +10,6 @@ index.html          the page
 404.html            custom not-found, same shell
 style.css           shared stylesheet
 favicon.svg         inline SVG mark
-CNAME               custom domain for GitHub Pages
 .nojekyll           serve files as-is, skip Jekyll processing
 build-preview.mjs   inlines CSS -> preview.html (for Claude artifact previews only)
 ```
@@ -36,9 +35,15 @@ like a hub. Keep it until there are three or four real entries.
 
 ## Deploying to GitHub Pages
 
-1. **Settings → Pages → Source: Deploy from a branch**, branch `main`, folder `/ (root)`.
-2. Pages reads `CNAME` and sets the custom domain to `candiedbrain.com` automatically.
-3. Add DNS at the registrar (DreamHost). For an **apex** domain, four A records:
+Pages is already enabled on `main` / root, serving at
+**https://davidebest.github.io/candiedbrain/**
+
+There is deliberately **no `CNAME` file yet.** Adding one makes Pages claim
+`candiedbrain.com` immediately and redirect the github.io URL to it — so if the DNS is not
+in place, the site becomes unreachable rather than merely un-domained. DNS first, then
+`CNAME`. To cut over:
+
+1. Add DNS at the registrar (DreamHost). For an **apex** domain, four A records:
 
    ```
    A    @    185.199.108.153
@@ -61,7 +66,14 @@ like a hub. Keep it until there are three or four real entries.
    > Verify these against GitHub's current Pages docs before entering them — the IPs are
    > long-stable but they are GitHub's to change, not ours.
 
-4. Wait for DNS to propagate, then tick **Enforce HTTPS** in Settings → Pages.
+2. Once the records resolve, add the `CNAME` file and push:
+
+   ```bash
+   echo candiedbrain.com > CNAME && git add CNAME \
+     && git commit -m "Point Pages at candiedbrain.com" && git push
+   ```
+
+3. Wait for the build, then tick **Enforce HTTPS** in Settings → Pages.
 
 **Note on repo visibility:** Pages serves from a private repo only on GitHub Pro/Team/
 Enterprise. On the Free plan the repo must be public for Pages to work.
